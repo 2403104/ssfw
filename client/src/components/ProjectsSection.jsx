@@ -37,7 +37,7 @@ export default function ProjectsSection({ projects, loadState, onOpenLightbox, o
 
         <button
           onClick={onUploadClick}
-          className="md:col-span-2 group corner-brackets flex items-center justify-center gap-2.5 rounded-lg border border-dashed border-steel-300 dark:border-steel-600 hover:border-spark-500 hover:bg-spark-500/[0.04] text-steel-500 dark:text-steel-400 hover:text-spark-500 py-8 transition-colors"
+          className="md:col-span-2 group corner-brackets flex items-center justify-center gap-2.5 rounded-lg border border-dashed border-steel-300 dark:border-steel-600 hover:border-spark-500 hover:bg-spark-500/[0.04] text-steel-500 dark:text-steel-400 hover:text-spark-500 py-8 active:scale-[0.99] transition"
         >
           <PlusCircle size={18} strokeWidth={1.75} className="transition-transform duration-300 group-hover:rotate-90" />
           <span className="text-sm font-medium">

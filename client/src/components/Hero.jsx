@@ -93,14 +93,14 @@ export default function Hero({ onUploadClick, projectCount }) {
           <motion.div variants={item} className="mt-9 flex flex-wrap items-center gap-3">
             <button
               onClick={onUploadClick}
-              className="inline-flex items-center gap-2 bg-steel-900 dark:bg-steel-50 text-steel-25 dark:text-steel-900 px-5 h-11 text-sm font-medium hover:bg-spark-600 dark:hover:bg-spark-400 dark:hover:text-steel-900 transition-colors"
+              className="inline-flex items-center gap-2 bg-steel-900 dark:bg-steel-50 text-steel-25 dark:text-steel-900 px-5 h-11 text-sm font-medium hover:bg-spark-600 dark:hover:bg-spark-400 dark:hover:text-steel-900 active:scale-[0.97] transition"
             >
               <UploadCloud size={16} strokeWidth={1.75} />
               Log a job from site
             </button>
             <a
               href="#projects"
-              className="inline-flex items-center gap-2 border border-steel-300 dark:border-steel-600 px-5 h-11 text-sm font-medium hover:border-spark-500 hover:text-spark-500 transition-colors"
+              className="inline-flex items-center gap-2 border border-steel-300 dark:border-steel-600 px-5 h-11 text-sm font-medium hover:border-spark-500 hover:text-spark-500 active:scale-[0.97] transition"
             >
               View the site log
               <ArrowDown size={15} strokeWidth={1.75} />

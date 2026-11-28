@@ -27,7 +27,7 @@ function Tile({ item, label, moreCount, onClick }) {
       type="button"
       onClick={onClick}
       aria-label={label}
-      className="group/tile relative aspect-square overflow-hidden rounded-md bg-steel-100 dark:bg-steel-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-spark-500"
+      className="group/tile relative aspect-square overflow-hidden rounded-md bg-steel-100 dark:bg-steel-800 transition-transform duration-150 active:scale-[0.95] focus-visible:outline focus-visible:outline-2 focus-visible:outline-spark-500"
     >
       {src ? (
         <img

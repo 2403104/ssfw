@@ -1,8 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Phone, Mail, MessageCircle, X } from 'lucide-react';
 import { company } from '../data/company.js';
-import FirmBanner from './FirmBanner.jsx';
 
 const ACTIONS = [
   {
@@ -19,6 +18,22 @@ const ACTIONS = [
 export default function ContactDock() {
   const [open, setOpen] = useState(false);
   const [vibrate, setVibrate] = useState(false);
+  const rootRef = useRef(null);
+
+  // Close when tapping anywhere else, or on Escape.
+  useEffect(() => {
+    if (!open) return;
+    const onPointer = (e) => {
+      if (!rootRef.current?.contains(e.target)) setOpen(false);
+    };
+    const onKey = (e) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('pointerdown', onPointer);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onPointer);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
 
   // Periodically draw attention to the contact button when it's closed —
   // a small, deliberate motion cue rather than constant animation.
@@ -32,7 +47,10 @@ export default function ContactDock() {
   }, [open]);
 
   return (
-    <div id="contact" className="fixed bottom-5 right-5 md:bottom-7 md:right-7 z-50 flex flex-col items-end gap-3">
+    <div
+      ref={rootRef}
+      className="fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] right-[calc(1.25rem+env(safe-area-inset-right))] md:bottom-7 md:right-7 z-50 flex flex-col items-end gap-3"
+    >
       <AnimatePresence>
         {open && (
           <motion.div
@@ -48,7 +66,8 @@ export default function ContactDock() {
                 href={href}
                 target={external ? '_blank' : undefined}
                 rel={external ? 'noreferrer' : undefined}
-                className="flex items-center gap-2.5 bg-steel-900 dark:bg-steel-50 text-steel-25 dark:text-steel-900 pl-4 pr-3.5 h-11 shadow-lg hover:bg-spark-600 dark:hover:bg-spark-400 dark:hover:text-steel-900 transition-colors"
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-2.5 bg-steel-900 dark:bg-steel-50 text-steel-25 dark:text-steel-900 pl-4 pr-3.5 h-12 md:h-11 shadow-lg active:scale-95 transition hover:bg-spark-600 dark:hover:bg-spark-400 dark:hover:text-steel-900 transition-colors"
               >
                 <span className="text-[13px] font-medium whitespace-nowrap">{label}</span>
                 <Icon size={16} strokeWidth={1.75} />
@@ -62,7 +81,7 @@ export default function ContactDock() {
         onClick={() => setOpen((v) => !v)}
         aria-label={open ? 'Close contact options' : 'Open contact options'}
         aria-expanded={open}
-        className={`h-14 w-14 grid place-items-center bg-spark-500 text-steel-950 shadow-xl hover:bg-spark-400 transition-colors ${
+        className={`h-14 w-14 grid place-items-center bg-spark-500 text-steel-950 shadow-xl hover:bg-spark-400 active:scale-90 transition ${
           vibrate && !open ? 'animate-vibrate' : ''
         }`}
       >

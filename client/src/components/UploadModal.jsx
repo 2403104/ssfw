@@ -1,6 +1,6 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { X, UploadCloud, Film, ImageIcon, Trash2, CheckCircle2, Loader2, MapPin } from 'lucide-react';
+import { X, UploadCloud, Film, ImageIcon, CheckCircle2, Loader2, MapPin } from 'lucide-react';
 import { submitProject } from '../api/api.js';
 
 const MAX_FILES = 12;
@@ -10,8 +10,15 @@ const MAX_VIDEO_MB = 100;
 const MB = 1024 * 1024;
 
 function FilePreview({ file, onRemove }) {
-  const url = URL.createObjectURL(file);
+  // One object URL per file, released when the preview goes away.
+  const [url, setUrl] = useState(null);
+  useEffect(() => {
+    const u = URL.createObjectURL(file);
+    setUrl(u);
+    return () => URL.revokeObjectURL(u);
+  }, [file]);
   const isVideo = file.type.startsWith('video/');
+  if (!url) return <div className="h-24 w-24 shrink-0 bg-steel-100 dark:bg-steel-800" />;
   return (
     <div className="relative group h-24 w-24 border border-steel-200 dark:border-steel-700 overflow-hidden shrink-0 bg-steel-100 dark:bg-steel-800">
       {isVideo ? (
@@ -22,13 +29,14 @@ function FilePreview({ file, onRemove }) {
       <div className="absolute top-1 left-1 h-5 w-5 grid place-items-center bg-steel-950/70 text-steel-100">
         {isVideo ? <Film size={11} /> : <ImageIcon size={11} />}
       </div>
+      {/* Always-visible remove button — phones have no hover to reveal it */}
       <button
         type="button"
         onClick={onRemove}
         aria-label={`Remove ${file.name}`}
-        className="absolute inset-0 bg-steel-950/0 group-hover:bg-steel-950/50 opacity-0 group-hover:opacity-100 grid place-items-center transition-all"
+        className="absolute top-0 right-0 h-8 w-8 grid place-items-center bg-steel-950/70 text-white hover:bg-red-600 active:scale-90 transition"
       >
-        <Trash2 size={16} className="text-white" />
+        <X size={14} />
       </button>
     </div>
   );
@@ -122,7 +130,7 @@ export default function UploadModal({ open, onClose, onUploaded }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.98 }}
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="corner-brackets w-full sm:max-w-xl max-h-[92vh] overflow-y-auto bg-steel-25 dark:bg-steel-900 border border-steel-200 dark:border-steel-700"
+            className="corner-brackets w-full sm:max-w-xl max-h-[92dvh] overflow-y-auto overscroll-contain bg-steel-25 dark:bg-steel-900 border border-steel-200 dark:border-steel-700"
           >
             <div className="flex items-center justify-between px-6 h-16 border-b border-steel-200 dark:border-steel-700 sticky top-0 bg-steel-25 dark:bg-steel-900">
               <div>
@@ -148,7 +156,7 @@ export default function UploadModal({ open, onClose, onUploaded }) {
                 <p className="text-sm text-steel-500 dark:text-steel-400">Thanks — it now appears on the projects board.</p>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="px-6 py-6 flex flex-col gap-5">
+              <form onSubmit={handleSubmit} className="px-5 sm:px-6 pt-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:pb-6 flex flex-col gap-5">
                 <div
                   onDragOver={(e) => {
                     e.preventDefault();
@@ -157,7 +165,7 @@ export default function UploadModal({ open, onClose, onUploaded }) {
                   onDragLeave={() => setDragOver(false)}
                   onDrop={onDrop}
                   onClick={() => inputRef.current?.click()}
-                  className={`cursor-pointer border-2 border-dashed px-5 py-8 flex flex-col items-center justify-center text-center gap-2 transition-colors ${
+                  className={`cursor-pointer select-none active:scale-[0.99] border-2 border-dashed px-5 py-8 flex flex-col items-center justify-center text-center gap-2 transition-colors ${
                     dragOver
                       ? 'border-spark-500 bg-spark-500/5'
                       : 'border-steel-300 dark:border-steel-600 hover:border-steel-400 dark:hover:border-steel-500'
@@ -165,7 +173,11 @@ export default function UploadModal({ open, onClose, onUploaded }) {
                 >
                   <UploadCloud size={26} strokeWidth={1.5} className={dragOver ? 'text-spark-500' : 'text-steel-400'} />
                   <p className="text-sm text-steel-600 dark:text-steel-300">
-                    <span className="text-spark-500 font-medium">Choose files</span> or drag photos / videos here
+                    <span className="text-spark-500 font-medium">
+                      <span className="[@media(hover:none)]:hidden">Choose files</span>
+                      <span className="hidden [@media(hover:none)]:inline">Tap to take or choose photos / videos</span>
+                    </span>
+                    <span className="[@media(hover:none)]:hidden"> or drag photos / videos here</span>
                   </p>
                   <p className="tick-label">
                     PHOTOS ≤ {MAX_IMAGE_MB} MB · VIDEOS ≤ {MAX_VIDEO_MB} MB · UP TO {MAX_FILES} FILES
@@ -197,9 +209,10 @@ export default function UploadModal({ open, onClose, onUploaded }) {
                   <input
                     required
                     value={form.location}
+                    autoComplete="address-level2"
                     onChange={(e) => setForm({ ...form, location: e.target.value })}
                     placeholder="e.g. Porvorim, Goa"
-                    className="border border-steel-200 dark:border-steel-700 bg-transparent px-3.5 h-11 text-sm outline-none focus:border-spark-500"
+                    className="border border-steel-200 dark:border-steel-700 bg-transparent px-3.5 h-11 text-base sm:text-sm outline-none focus:border-spark-500"
                   />
                 </label>
 
@@ -210,7 +223,7 @@ export default function UploadModal({ open, onClose, onUploaded }) {
                     onChange={(e) => setForm({ ...form, title: e.target.value })}
                     placeholder="e.g. MS Gate & Grill Work"
                     maxLength={120}
-                    className="border border-steel-200 dark:border-steel-700 bg-transparent px-3.5 h-11 text-sm outline-none focus:border-spark-500"
+                    className="border border-steel-200 dark:border-steel-700 bg-transparent px-3.5 h-11 text-base sm:text-sm outline-none focus:border-spark-500"
                   />
                 </label>
 
@@ -222,29 +235,33 @@ export default function UploadModal({ open, onClose, onUploaded }) {
                     placeholder="What was done on site?"
                     maxLength={1000}
                     rows={3}
-                    className="border border-steel-200 dark:border-steel-700 bg-transparent px-3.5 py-2.5 text-sm outline-none focus:border-spark-500 resize-none"
+                    className="border border-steel-200 dark:border-steel-700 bg-transparent px-3.5 py-2.5 text-base sm:text-sm outline-none focus:border-spark-500 resize-none"
                   />
                 </label>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-4">
                   <label className="flex flex-col gap-1.5">
                     <span className="text-[13px] font-medium text-steel-700 dark:text-steel-200">Your name</span>
                     <input
                       value={form.submittedBy}
+                      autoComplete="name"
                       onChange={(e) => setForm({ ...form, submittedBy: e.target.value })}
                       placeholder="Optional"
                       maxLength={80}
-                      className="border border-steel-200 dark:border-steel-700 bg-transparent px-3.5 h-11 text-sm outline-none focus:border-spark-500"
+                      className="border border-steel-200 dark:border-steel-700 bg-transparent px-3.5 h-11 text-base sm:text-sm outline-none focus:border-spark-500"
                     />
                   </label>
                   <label className="flex flex-col gap-1.5">
                     <span className="text-[13px] font-medium text-steel-700 dark:text-steel-200">Your contact</span>
                     <input
                       value={form.contact}
+                      type="tel"
+                      inputMode="tel"
+                      autoComplete="tel"
                       onChange={(e) => setForm({ ...form, contact: e.target.value })}
                       placeholder="Optional"
                       maxLength={80}
-                      className="border border-steel-200 dark:border-steel-700 bg-transparent px-3.5 h-11 text-sm outline-none focus:border-spark-500"
+                      className="border border-steel-200 dark:border-steel-700 bg-transparent px-3.5 h-11 text-base sm:text-sm outline-none focus:border-spark-500"
                     />
                   </label>
                 </div>
@@ -267,7 +284,7 @@ export default function UploadModal({ open, onClose, onUploaded }) {
                 <button
                   type="submit"
                   disabled={!isValid || status === 'submitting'}
-                  className="inline-flex items-center justify-center gap-2 bg-steel-900 dark:bg-steel-50 text-steel-25 dark:text-steel-900 h-12 text-sm font-medium disabled:opacity-40 disabled:cursor-not-allowed hover:bg-spark-600 dark:hover:bg-spark-400 dark:hover:text-steel-900 transition-colors"
+                  className="inline-flex items-center justify-center gap-2 bg-steel-900 dark:bg-steel-50 text-steel-25 dark:text-steel-900 h-12 text-sm font-medium disabled:opacity-40 disabled:cursor-not-allowed enabled:active:scale-[0.98] transition hover:bg-spark-600 dark:hover:bg-spark-400 dark:hover:text-steel-900 transition-colors"
                 >
                   {status === 'submitting' ? (
                     <>

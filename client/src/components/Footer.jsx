@@ -3,7 +3,7 @@ import { company } from '../data/company.js';
 
 export default function Footer() {
   return (
-    <footer className="mt-20 border-t border-steel-200 dark:border-steel-700 bg-steel-50 dark:bg-steel-900">
+    <footer id="contact" className="mt-20 border-t border-steel-200 dark:border-steel-700 bg-steel-50 dark:bg-steel-900">
       <div className="max-w-6xl mx-auto px-6 md:px-10 py-12 grid sm:grid-cols-2 md:grid-cols-4 gap-10">
         <div>
           <p className="font-semibold text-steel-900 dark:text-steel-50">{company.name}</p>
