@@ -1,0 +1,7 @@
+Drop these two files into this folder:
+
+  logo.png   -> shown top-left in the navbar (your firm's icon/logo)
+  owner.jpg  -> shown in the About section (owner's photo)
+
+If a file is missing, the site automatically shows a clean text placeholder
+instead, so nothing breaks if you skip this step.

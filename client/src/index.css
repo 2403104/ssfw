@@ -1,0 +1,88 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+body {
+  @apply bg-steel-25 text-steel-800 antialiased;
+  font-feature-settings: 'ss01' 1;
+}
+
+.dark body {
+  @apply bg-steel-950 text-steel-100;
+}
+
+::selection {
+  background-color: #b8763c;
+  color: #101010;
+}
+
+/* Visible keyboard focus everywhere, matching the industrial/technical tone */
+:focus-visible {
+  outline: 2px solid #b8763c;
+  outline-offset: 2px;
+}
+
+/* Thin, unobtrusive scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(128, 128, 116, 0.4);
+  border-radius: 0;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+.tick-label {
+  @apply font-mono text-[11px] tracking-normal text-steel-400;
+}
+
+.hairline {
+  @apply border-steel-200 dark:border-steel-700;
+}
+
+/* Corner brackets — technical-drawing motif reused on cards & the hero */
+.corner-brackets {
+  position: relative;
+}
+.corner-brackets::before,
+.corner-brackets::after {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-color: currentColor;
+  opacity: 0.55;
+  pointer-events: none;
+}
+.corner-brackets::before {
+  top: -1px;
+  left: -1px;
+  border-top: 1.5px solid;
+  border-left: 1.5px solid;
+}
+.corner-brackets::after {
+  bottom: -1px;
+  right: -1px;
+  border-bottom: 1.5px solid;
+  border-right: 1.5px solid;
+}
